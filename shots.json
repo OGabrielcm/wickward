@@ -1,0 +1,6 @@
+[
+  { "name": "1-torch-finds-the-hush.jpg", "query": "?shot=torch&seed=7" },
+  { "name": "2-dying-torch-eyes-in-the-dark.jpg", "query": "?shot=footfall&seed=7" },
+  { "name": "3-death-the-house-keeps-you.jpg", "query": "?shot=death&seed=7" },
+  { "name": "4-escape-out-before-morning.jpg", "query": "?shot=escape&seed=7" }
+]

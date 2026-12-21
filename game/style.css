@@ -1,0 +1,6 @@
+/* The page is only a black surround: the game is the one canvas, kept at 16:10 and centred. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+body { display: flex; align-items: center; justify-content: center; cursor: crosshair; }
+#dark-house-view { display: block; width: min(100vw, 160vh); height: min(100vh, 62.5vw); image-rendering: auto; }
+/* Read aloud, never shown: the last thing the night told the player. */
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,4 @@
+out/
+transcripts.tar.gz
+wallet.json
+*.keypair.json
