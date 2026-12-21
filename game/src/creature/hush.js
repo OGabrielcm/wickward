@@ -14,7 +14,7 @@ import {
 export function createHush(x, y) {
   return {
     x, y, heading: 0, state: 'drift', route: [], goal: null, repath: 0, stateTime: 0,
-    secondsInBeam: 0, lastKnown: null, sawYouHide: false, limbs: 0, memory: createMemory(),
+    secondsInBeam: 0, lastKnown: null, sawYouHide: false, limbs: 0, blockedFor: 0, memory: createMemory(),
   };
 }
 
@@ -52,11 +52,14 @@ export function updateHush(hush, world, dt) {
   } else if (hush.state === 'rush') {
     if (distance < HUSH.touchRange && !player.hiddenIn) return { kind: 'struck' };
     if (hush.stateTime > 2.4 || player.hiddenIn) { hush.state = 'stalk'; hush.stateTime = 0; return null; }
-    if (clearLine) chaseStraight(hush, plan, player, HUSH.rush + huntingSpeedBonus(hush.memory), dt);
-    else {
-      if (hush.repath <= 0) { headFor(hush, plan, player); hush.repath = 0.25; }
-      followRoute(hush, plan, HUSH.rush, dt);
-    }
+    // Straight at you when nothing is in the way; round the furniture, door by door, when something is.
+    // A table between you and it buys a second, never safety.
+    const speed = HUSH.rush + huntingSpeedBonus(hush.memory);
+    if (hush.blockedFor > 0) hush.blockedFor -= dt;
+    else if (clearLine && chaseStraight(hush, plan, player, speed, dt) > speed * dt * 0.4) return null;
+    else hush.blockedFor = 0.5;
+    if (hush.repath <= 0 || !hush.route.length) { headFor(hush, plan, player); hush.repath = 0.25; }
+    followRoute(hush, plan, speed, dt);
   } else if (hush.state === 'recoil') {
     followRoute(hush, plan, 150, dt);
     if (!hush.route.length || hush.stateTime > 5) { hush.state = 'drift'; hush.route = []; }
@@ -143,11 +146,11 @@ function chaseStraight(hush, plan, target, speed, dt) {
   const dx = target.x - hush.x, dy = target.y - hush.y;
   const distance = Math.hypot(dx, dy) || 1;
   const before = { x: hush.x, y: hush.y };
-  hush.x = before.x; hush.y = before.y;
   slideAgainstWalls(plan, hush, (dx / distance) * speed * dt, (dy / distance) * speed * dt, HUSH.radius - 4);
   hush.heading = Math.atan2(dy, dx);
   hush.limbs += speed * dt * 0.09;
   hush.route = [];
+  return Math.hypot(hush.x - before.x, hush.y - before.y);      // how far it really got
 }
 
 function stride(hush, ux, uy, speed, dt) {

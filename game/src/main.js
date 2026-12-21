@@ -28,6 +28,9 @@ function restartNight() {
   night.phase = 'playing';
 }
 
+// ?debug hands the running night to tools/playthroughCheck.mjs, which plays the rules end to end.
+if (query.has('debug')) window.wickwardNight = () => night;
+
 function announce(text) {
   if (text && text !== announced) { announced = text; status.textContent = text; }
 }

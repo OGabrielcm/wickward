@@ -25,7 +25,10 @@ export function drawFrame(screen, night, darkness) {
   screen.save();
   screen.scale(ZOOM, ZOOM);
   screen.translate(-view.x, -view.y);
-  screen.drawImage(night.houseImage, 0, 0);
+  // only the part of the painted house that is in view, with a margin for the hurt-shake
+  const sx = Math.max(0, Math.floor(view.x) - 8), sy = Math.max(0, Math.floor(view.y) - 8);
+  const sw = Math.min(night.houseImage.width - sx, Math.ceil(VIEW_W / ZOOM) + 16), sh = Math.min(night.houseImage.height - sy, Math.ceil(VIEW_H / ZOOM) + 16);
+  screen.drawImage(night.houseImage, sx, sy, sw, sh, sx, sy, sw, sh);
   drawFuseBox(screen, plan, night.time);
   drawFrontDoor(screen, plan);
   drawPickups(screen, night.pickups, night.time);
